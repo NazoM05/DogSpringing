@@ -7,7 +7,7 @@
     Ao alterar o CSS ou o JS, aumente o v= abaixo para o navegador baixar a versão nova.
 -->
 <head>
-    <th:block th:fragment="head(titulo)">
+    <th:block th:fragment="cabecalho(titulo)">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title th:text="${#strings.isEmpty(titulo)} ? 'DogPrinting' : ${titulo} + ' | DogPrinting'">DogPrinting</title>
