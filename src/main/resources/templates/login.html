@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!-- Tela de login trazida do ELS. O POST /login é tratado no LojaController. -->
+<head>
+    <th:block th:replace="~{fragments/loja :: head('Entrar')}"></th:block>
+</head>
+
+<body class="pg-login">
+
+    <main class="login">
+
+        <!-- Painel escuro com a marca -->
+        <section class="login-marca">
+            <img class="login-marca-fundo" th:src="@{/logo-loja.png}" alt="" aria-hidden="true">
+            <a class="login-logo" th:href="@{/berzerk}">DogPrinting</a>
+            <h1 class="login-titulo">Acesse<br>sua conta</h1>
+        </section>
+
+        <!-- Formulário -->
+        <section class="login-area">
+            <form class="login-form" th:action="@{/login}" method="post">
+
+                <h2>Entrar</h2>
+
+                <p class="login-erro" th:if="${param.error}" role="alert">E-mail ou senha incorretos.</p>
+                <p class="login-info" th:if="${param.logout}" role="status">Você saiu da sua conta.</p>
+
+                <label for="username">E-mail</label>
+                <input type="email" id="username" name="username" autocomplete="username" required autofocus>
+
+                <label for="password">Senha</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+                <button type="submit" class="login-btn">Entrar</button>
+
+                <a class="login-voltar" th:href="@{/berzerk}">Voltar para a loja</a>
+            </form>
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragments/loja :: rodape}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!-- Vitrine trazida do ELS (berzerk.html). Dados: LojaController#vitrine -->
+<head>
+    <th:block th:replace="~{fragments/loja :: head(${categoriaNome})}"></th:block>
+</head>
+
+<body class="pg-inicio">
+
+    <div th:replace="~{fragments/loja :: anuncios}"></div>
+    <div th:replace="~{fragments/loja :: barra}"></div>
+
+    <main class="container-produtos">
+
+        <h2 class="secao-titulo" th:text="${categoriaNome != null} ? ${categoriaNome} : 'Produtos'">Produtos</h2>
+
+        <!-- Filtro de categoria (mesmo visual dos filtros do ELS) -->
+        <div class="filtros-loja" role="group" aria-label="Filtros do catálogo">
+            <details class="filtro-drop" th:classappend="${categoriaSelecionada != null} ? 'ativo'">
+                <summary>
+                    <span class="filtro-drop-nome">Categoria</span>
+                    <small th:text="${categoriaNome != null} ? ${categoriaNome} : 'Todas'">Todas</small>
+                    <svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+                </summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Categoria">
+                    <a class="filtro-op" th:href="@{/berzerk(busca=${busca})}">
+                        <span>Todas as categorias</span>
+                    </a>
+                    <a class="filtro-op" th:each="c : ${categorias}"
+                       th:href="@{/berzerk(categoria=${c.key},busca=${busca})}"
+                       th:classappend="${categoriaSelecionada == c.key} ? 'ativo'">
+                        <span th:text="${c.value}">Categoria</span>
+                    </a>
+                </div>
+            </details>
+
+            <a class="filtro-tag" th:if="${categoriaNome != null}" th:href="@{/berzerk(busca=${busca})}"
+               th:aria-label="'Remover filtro ' + ${categoriaNome}">
+                <span th:text="${categoriaNome}">Categoria</span><b aria-hidden="true">&times;</b>
+            </a>
+            <a class="filtro-tag" th:if="${busca != null and !#strings.isEmpty(busca)}" th:href="@{/berzerk(categoria=${categoriaSelecionada})}"
+               th:aria-label="'Remover busca ' + ${busca}">
+                <span th:text="'&quot;' + ${busca} + '&quot;'">"busca"</span><b aria-hidden="true">&times;</b>
+            </a>
+        </div>
+
+        <div class="produtos-grid">
+            <th:block th:each="produto : ${listaProdutos}"><div th:replace="~{fragments/loja :: card-produto(${produto})}"></div></th:block>
+        </div>
+
+        <section class="catalogo-sem-resultados" th:if="${#lists.isEmpty(listaProdutos)}" aria-live="polite">
+            <h2 th:text="${filtrosAtivos} ? 'Nenhum produto encontrado' : 'Nenhum produto disponível'">Nenhum produto encontrado</h2>
+            <p th:text="${filtrosAtivos} ? 'Não encontramos itens com os filtros ou a busca informada.' : 'No momento não há produtos para exibir.'">Não encontramos itens com os filtros ou a busca informada.</p>
+            <a class="btn-comprar" th:href="@{/berzerk}" th:text="${filtrosAtivos} ? 'Limpar filtros' : 'Atualizar'">Limpar filtros</a>
+        </section>
+    </main>
+
+    <footer th:replace="~{fragments/loja :: rodape}"></footer>
+
+    <th:block th:replace="~{fragments/loja :: sidebar}"></th:block>
+    <th:block th:replace="~{fragments/loja :: carrinho-drawer}"></th:block>
+
+</body>
+</html>

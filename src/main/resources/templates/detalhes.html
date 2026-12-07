@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--
+    Página do produto trazida do ELS (detalhes.html), adaptada ao DogPrinting:
+    a galeria lateral mostra o produto em cada cor de filamento, e a cor escolhida vai para o carrinho
+    (no ELS eram as fotos frente/verso e os tamanhos). Dados: LojaController#detalhes
+-->
+<head>
+    <th:block th:replace="~{fragments/loja :: head(${produto.nome})}"></th:block>
+</head>
+
+<body class="pg-detalhes">
+
+    <div th:replace="~{fragments/loja :: anuncios}"></div>
+    <div th:replace="~{fragments/loja :: barra}"></div>
+
+    <main class="detalhes-container">
+
+        <nav class="detalhes-voltar" aria-label="Caminho">
+            <a th:href="@{/berzerk}">Voltar</a>
+            <span>›</span>
+            <a class="detalhes-voltar-filtro" th:href="@{/berzerk(categoria=${produto.categoria})}" th:text="${produto.categoriaNome}">Categoria</a>
+            <span>›</span>
+            <span th:text="${produto.nome}">Produto</span>
+        </nav>
+
+        <section class="detalhes-box"
+                 th:style="|--cor-produto: ${cores[0].hex}|"
+                 th:attr="data-produto-id=${produto.id},
+                          data-produto-nome=${produto.nome},
+                          data-produto-preco=${produto.valor},
+                          data-produto-imagem=@{${produto.imagem(cores[0])}},
+                          data-produto-cor=${cores[0].rotulo},
+                          data-produto-estoque=${produto.estoque}">
+
+            <!-- Coluna 1: miniaturas (uma por cor) + foto principal -->
+            <div class="detalhes-galeria">
+                <div class="detalhes-miniaturas" id="galeriaMiniaturas" role="group" aria-label="Cores do produto">
+                    <button type="button" class="detalhes-mini" th:each="cor, st : ${cores}"
+                            th:classappend="${st.first} ? 'ativa'"
+                            th:title="${cor.rotulo}"
+                            th:attr="data-src=@{${produto.imagem(cor)}},data-rotulo=${cor.rotulo},data-hex=${cor.hex},aria-label=|Ver na cor ${cor.rotulo}|,aria-pressed=${st.first ? 'true' : 'false'}">
+                        <img th:src="@{${produto.imagem(cor)}}" alt="" loading="lazy" decoding="async">
+                        <span th:text="${cor.rotulo}">Preto</span>
+                    </button>
+                </div>
+
+                <div class="detalhes-imagem">
+                    <div class="detalhes-tag-topo">
+                        <span th:text="${produto.categoriaNome}">Categoria</span>
+                        <span>•</span>
+                        <span id="tagCor" th:text="${cores[0].rotulo}">Preto</span>
+                    </div>
+
+                    <img id="imagemPrincipal"
+                         th:src="@{${produto.imagem(cores[0])}}"
+                         th:alt="|${produto.nome} - ${cores[0].rotulo}|"
+                         th:data-nome="${produto.nome}"
+                         alt="Produto">
+
+                    <button type="button" class="detalhes-ampliar" id="btnAmpliar" aria-label="Ampliar imagem">&#x1F50D; Ampliar</button>
+                    <p class="detalhes-legenda" id="legendaImagem" aria-live="polite" th:text="${cores[0].rotulo}">Preto</p>
+                </div>
+            </div>
+
+            <!-- Coluna 2: informações + compra -->
+            <div class="detalhes-info">
+                <p class="detalhes-status">Impresso em 3D</p>
+
+                <h1 class="detalhes-titulo" th:text="${produto.nome}">Nome do produto</h1>
+
+                <div class="detalhes-faixa-preco">
+                    <p class="preco detalhes-preco">
+                        <span th:text="${'R$ ' + #numbers.formatDecimal(produto.valor, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
+                    </p>
+                </div>
+                <p class="detalhes-pagamento" th:text="'ou 3x de R$ ' + ${#numbers.formatDecimal(produto.valor / 3, 1, 'POINT', 2, 'COMMA')} + ' sem juros'">ou em até 3x sem juros</p>
+
+                <p class="detalhes-opcao detalhes-cor">
+                    Cor do filamento:
+                    <span class="detalhes-cor-amostra" aria-hidden="true"></span>
+                    <strong id="corEscolhida" th:text="${cores[0].rotulo}">Preto</strong>
+                </p>
+
+                <div class="detalhes-tamanhos" role="radiogroup" aria-label="Cor do filamento">
+                    <button type="button" th:each="cor, st : ${cores}"
+                            th:text="${cor.rotulo}"
+                            th:classappend="${st.first} ? 'ativo'"
+                            th:attr="data-cor=${cor.rotulo},aria-checked=${st.first ? 'true' : 'false'}"
+                            role="radio">Preto</button>
+                </div>
+
+                <div class="detalhes-acoes-compra">
+                    <div class="detalhes-linha-qtd">
+                        <label for="quantidade">Quantidade:</label>
+                        <select id="quantidade" class="js-qtd-input" th:disabled="${produto.estoque == null or produto.estoque le 0}">
+                            <option th:each="n : ${#numbers.sequence(1, 4)}" th:value="${n}"
+                                    th:if="${produto.estoque == null or n le produto.estoque}"
+                                    th:text="${n} + (${n == 1} ? ' unidade' : ' unidades')">1 unidade</option>
+                        </select>
+                        <span class="detalhes-estoque"
+                              th:text="${produto.estoque != null and produto.estoque > 0} ? |${produto.estoque} em estoque| : 'Esgotado'">Estoque disponível</span>
+                    </div>
+
+                    <div class="detalhes-botoes">
+                        <button type="button" class="btn-comprar btn-vermelho-cheio js-add-carrinho" data-abrir-carrinho
+                                th:disabled="${produto.estoque == null or produto.estoque le 0}">Comprar agora</button>
+                        <button type="button" class="btn-comprar btn-vermelho-borda js-add-carrinho"
+                                th:disabled="${produto.estoque == null or produto.estoque le 0}">Adicionar ao carrinho</button>
+                    </div>
+
+                    <p class="detalhes-vendedor">Vendido por <strong>DogPrinting</strong></p>
+                </div>
+
+                <div class="detalhes-vantagens">
+                    <div class="vantagem-item">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        <div>
+                            <strong>Feito sob encomenda</strong>
+                            <span>Impresso na cor que você escolher</span>
+                        </div>
+                    </div>
+                    <div class="vantagem-item">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <div>
+                            <strong>Envio rápido</strong>
+                            <span>Postagem após a impressão</span>
+                        </div>
+                    </div>
+                    <div class="vantagem-item">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        <div>
+                            <strong>Compra garantida</strong>
+                            <span>Pix ou cartão de crédito</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="detalhes-subtitulo">O que você precisa saber sobre este produto</h2>
+                <ul class="detalhes-lista">
+                    <li>Peça impressa em 3D com filamento na cor escolhida.</li>
+                    <li>Pequenas linhas de camada são características da impressão 3D.</li>
+                    <li th:text="'Categoria: ' + ${produto.categoriaNome} + '.'">Categoria.</li>
+                </ul>
+            </div>
+
+        </section>
+
+        <section class="container-produtos" th:if="${!#lists.isEmpty(produtosRecomendados)}" aria-label="Produtos recomendados">
+            <h2 class="secao-titulo">Produtos recomendados</h2>
+            <div class="produtos-grid">
+                <th:block th:each="rec : ${produtosRecomendados}"><div th:replace="~{fragments/loja :: card-produto(${rec})}"></div></th:block>
+            </div>
+        </section>
+    </main>
+
+    <footer th:replace="~{fragments/loja :: rodape}"></footer>
+
+    <th:block th:replace="~{fragments/loja :: sidebar}"></th:block>
+    <th:block th:replace="~{fragments/loja :: carrinho-drawer}"></th:block>
+
+    <div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="Visualizador de imagem" hidden>
+        <button type="button" class="zoom-fechar" id="zoomFechar" aria-label="Fechar">&times;</button>
+        <button type="button" class="zoom-nav zoom-ant" id="zoomAnt" aria-label="Foto anterior">&#8249;</button>
+        <figure class="zoom-figura">
+            <img id="zoomImg" alt="">
+            <figcaption id="zoomLegenda"></figcaption>
+        </figure>
+        <button type="button" class="zoom-nav zoom-prox" id="zoomProx" aria-label="Próxima foto">&#8250;</button>
+    </div>
+
+</body>
+</html>
