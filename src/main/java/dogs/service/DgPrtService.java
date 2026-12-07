@@ -30,6 +30,29 @@ public class DgPrtService {
 	    return dogPrtRepository.findByCategoria(categoria);
 	}
 	
+	/** Vitrine (berzerk): só produtos ativos, com filtro opcional de categoria e busca por nome. */
+	public List<Produto> listarVitrine(Integer categoria, String busca) {
+		String termo = busca == null ? "" : busca.trim().toLowerCase();
+		return dogPrtRepository.findAll().stream()
+				.filter(Produto::isAtivo)
+				.filter(p -> categoria == null || categoria.equals(p.getCategoria()))
+				.filter(p -> termo.isEmpty() || (p.getNome() != null && p.getNome().toLowerCase().contains(termo)))
+				.toList();
+	}
+
+	public Optional<Produto> buscarAtivo(Long id) {
+		return dogPrtRepository.findById(id).filter(Produto::isAtivo);
+	}
+
+	/** Recomendados na página de detalhes: outros produtos ativos da mesma categoria (até 4). */
+	public List<Produto> recomendados(Produto produto) {
+		return dogPrtRepository.findByCategoria(produto.getCategoria()).stream()
+				.filter(Produto::isAtivo)
+				.filter(p -> !p.getId().equals(produto.getId()))
+				.limit(4)
+				.toList();
+	}
+
 	public boolean ativar(Long id) {
 		Optional<Produto> produto = dogPrtRepository.findById(id);
 		produto.ifPresent(p -> {

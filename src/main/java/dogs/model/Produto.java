@@ -88,4 +88,20 @@ public class Produto {
 
 	public Produto() {
 	}
+
+	/** Nome da categoria para exibir nas páginas (mesma numeração do menu de categorias). */
+	public String getCategoriaNome() {
+		if (categoria == null) return "Outros";
+		return switch (categoria) {
+			case 1 -> "Acessórios Magic";
+			case 2 -> "Acessórios Pokémon";
+			case 3 -> "Utilitários";
+			default -> "Outros";
+		};
+	}
+
+	/** Caminho da imagem do produto na cor informada, ex. imagem(PRETO) = /CasePreta.png */
+	public String imagem(CorFilamento cor) {
+		return "/" + linkImage + cor.getSufixoImagem() + ".png";
+	}
 }
