@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo(${txt['pg.adminProdutos.titulo']})}">Listagem de produtos - DogPrinting</title>
+
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+    <link rel="apple-touch-icon" th:href="@{/brand/apple-touch-icon.png(v=2)}">
+</head>
+
+
+<body class="admin-ui pg-adminProdutos">
+
+    <!-- Barra de anúncios (a mesma da home) -->
+
+    <!-- Mesma barra branca da home -->
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+    </div>
+
+    <!--
+        Classificação pelo campo "status" (Boolean ou String "true"/"false"):
+        o toString() cobre os dois casos.
+    -->
+    <main class="listagem-container"
+          th:with="ativos=${listaProdutos.?[status != null and status.toString() == 'true']},
+                   inativos=${listaProdutos.?[status != null and status.toString() == 'false']}">
+
+        <!-- Mensagens de retorno do AdminController (?sucesso / ?erro=...) -->
+        <div th:if="${param.sucesso != null}" class="cadastro-alerta cadastro-alerta-ok" role="status">Alteração salva com sucesso.</div>
+        <div th:if="${param.erro != null}" class="cadastro-alerta cadastro-alerta-erro" role="alert"
+             th:text="${param.erro[0] == 'naoEncontrado'} ? 'Produto não encontrado.' : (${param.erro[0] == 'invalido'} ? 'Dados inválidos. Informe categoria e gênero, use preço não negativo e envie apenas imagens.' : 'Não foi possível salvar. Verifique se já existe um produto com o mesmo nome (veja o console para detalhes).')"></div>
+
+        <!-- Título da página + botão para a tela de cadastro (AdminController: GET /admin/produto/cadastrar) -->
+        <header class="adm-topo">
+            <div>
+                <h1 class="adm-titulo" th:text="${txt['pg.adminProdutos.h1']}">Produtos</h1>
+                <p class="adm-sub"
+                   th:text="${listaProdutos.size() == 1} ? '1 produto cadastrado' : ${listaProdutos.size()} + ' produtos cadastrados'">0 produtos cadastrados</p>
+            </div>
+            <a class="btn-comprar adm-btn" th:href="@{/admin/produto/cadastrar}" th:text="${txt['pg.adminProdutos.btnNovo']}">+ Novo produto</a>
+        </header>
+
+        <!-- Filtros (mesmo visual da home): busca, situação, categoria e gênero; admin-filtros.js filtra e pagina -->
+        <div class="filtros-loja filtros-admin" id="filtrosProdutos" role="group" aria-label="Filtrar produtos">
+            <label class="filtro-busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" autocomplete="off" placeholder="Nome do produto" aria-label="Buscar produto pelo nome">
+            </label>
+            <details class="filtro-drop" data-padrao="ativos">
+                <summary><span class="filtro-drop-nome">Situação</span><small>Ativos</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Situação">
+                    <label class="filtro-op"><input type="radio" name="situacao" value="ativos" checked><span>Ativos</span><em class="filtro-op-cont" th:text="${ativos.size()}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="situacao" value="inativos"><span>Inativos</span><em class="filtro-op-cont" th:text="${inativos.size()}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <details class="filtro-drop" data-padrao="">
+                <summary><span class="filtro-drop-nome">Categoria</span><small>Todas</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Categoria">
+                    <label class="filtro-op"><input type="radio" name="categoria" value="" checked><th:block th:replace="~{fragments/fragmentos :: icone-categoria(null)}"></th:block><span>Todas</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op" th:each="c : ${categorias}"><input type="radio" name="categoria" th:value="${c.name()}"><th:block th:replace="~{fragments/fragmentos :: icone-categoria(${c})}"></th:block><span th:text="${c.rotulo}">Camiseta</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <span class="filtro-tags" data-tags></span>
+            <span class="filtro-resultado" role="status" data-resultado></span>
+            <button type="button" class="filtro-limpar" data-limpar hidden>Limpar filtros</button>
+        </div>
+
+        <!-- ===================== ATIVOS ===================== -->
+        <section id="painelAtivos" class="listagem-painel ativo" role="tabpanel">
+            <table class="listagem-tabela">
+                <thead>
+                    <tr>
+                        <th scope="col" class="listagem-col-foto"></th>
+                        <th scope="col">Produto</th>
+                        <th scope="col" class="listagem-col-preco">Preço</th>
+                        <th scope="col" class="listagem-col-acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="produto : ${ativos}" class="produtos-linha" th:attr="data-categoria=${produto.categoria != null ? produto.categoria.name() : ''},data-genero=${produto.genero != null ? produto.genero.name() : ''},data-busca=${produto.nome}">
+                        <td class="listagem-col-foto">
+                            <img th:src="${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : 'https://placehold.co/80x100/ffb6c1/ffffff?text=Sem+foto'"
+                                 th:alt="${produto.nome}" alt="Produto" width="56" height="70" loading="lazy">
+                        </td>
+                        <td class="listagem-col-nome">
+                            <span th:text="${produto.nome}">Nome</span>
+                            <small class="listagem-meta" th:if="${produto.classificacao != null}" th:text="${produto.classificacao}">Suporte</small>
+                            <span class="adm-estoque-alerta" th:if="${produto.estoqueTotal != null and produto.estoqueTotal le 2}">
+                                <span th:text="${produto.estoqueTotal == 0} ? 'Estoque zerado' : |Estoque baixo: ${produto.estoqueTotal}|">Estoque baixo</span>
+                            </span>
+                        </td>
+                        <td class="listagem-col-preco preco" th:text="'R$ ' + ${#numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                        <td class="listagem-col-acoes">
+                            <div class="listagem-icones">
+                                <!-- Visualizar -->
+                                <a class="listagem-icone" th:href="@{'/admin/produto/visualizar/' + ${produto.id}}"
+                                   title="Visualizar" aria-label="Visualizar">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </a>
+                                <!-- Editar -->
+                                <a class="listagem-icone" th:href="@{'/admin/produto/editar/' + ${produto.id}}"
+                                   title="Editar" aria-label="Editar">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+                                </a>
+                                <!-- Inativar -->
+                                <form th:action="@{'/admin/produto/status/' + ${produto.id}}" method="post">
+                                    <input type="hidden" name="status" value="false">
+                                    <button type="submit" class="listagem-icone" title="Inativar" aria-label="Inativar">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 6.6a9 9 0 11-12.8 0"/><path d="M12 2v10"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(ativos)}" class="listagem-vazio">
+                        <td colspan="4">Nenhum item ativo. Cadastre um produto em “Novo produto”.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- ===================== INATIVOS ===================== -->
+        <section id="painelInativos" class="listagem-painel" role="tabpanel">
+            <table class="listagem-tabela">
+                <thead>
+                    <tr>
+                        <th scope="col" class="listagem-col-foto"></th>
+                        <th scope="col">Produto</th>
+                        <th scope="col" class="listagem-col-preco">Preço</th>
+                        <th scope="col" class="listagem-col-acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="produto : ${inativos}" class="produtos-linha listagem-linha-inativa" th:attr="data-categoria=${produto.categoria != null ? produto.categoria.name() : ''},data-genero=${produto.genero != null ? produto.genero.name() : ''},data-busca=${produto.nome}">
+                        <td class="listagem-col-foto">
+                            <img th:src="${produto.imagemFrente != null} ? @{'/img/' + ${produto.imagemFrente}} : 'https://placehold.co/80x100/ffb6c1/ffffff?text=Sem+foto'"
+                                 th:alt="${produto.nome}" alt="Produto" width="56" height="70" loading="lazy">
+                        </td>
+                        <td class="listagem-col-nome">
+                            <span th:text="${produto.nome}">Nome</span>
+                            <small class="listagem-meta" th:if="${produto.classificacao != null}" th:text="${produto.classificacao}">Suporte</small>
+                            <span class="adm-estoque-alerta" th:if="${produto.estoqueTotal != null and produto.estoqueTotal le 2}">
+                                <span th:text="${produto.estoqueTotal == 0} ? 'Estoque zerado' : |Estoque baixo: ${produto.estoqueTotal}|">Estoque baixo</span>
+                            </span>
+                        </td>
+                        <td class="listagem-col-preco preco" th:text="'R$ ' + ${#numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                        <td class="listagem-col-acoes">
+                            <div class="listagem-icones">
+                                <a class="listagem-icone" th:href="@{'/admin/produto/visualizar/' + ${produto.id}}"
+                                   title="Visualizar" aria-label="Visualizar">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </a>
+                                <a class="listagem-icone" th:href="@{'/admin/produto/editar/' + ${produto.id}}"
+                                   title="Editar" aria-label="Editar">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+                                </a>
+                                <!-- Reativar -->
+                                <form th:action="@{'/admin/produto/status/' + ${produto.id}}" method="post">
+                                    <input type="hidden" name="status" value="true">
+                                    <button type="submit" class="listagem-icone" title="Reativar" aria-label="Reativar">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(inativos)}" class="listagem-vazio">
+                        <td colspan="4">Nenhum item inativo. Produtos inativados aparecem aqui e podem ser reativados.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <nav class="paginacao" id="paginacaoProdutos" aria-label="Paginação dos produtos" hidden></nav>
+        <p class="adm-sem-resultado" id="semResultados" role="status" hidden></p>
+
+    </main>
+
+    <!-- Mesma sidebar e overlay da home -->
+    <div th:replace="~{fragments/fragmentos :: sidebar}" ></div>
+    <div class="overlay" id="overlay"></div>
+
+    <script th:src="@{/jshome.js(v=15)}"></script>
+
+    <script th:src="@{/admin-filtros.js(v=1)}"></script>
+    <script>
+        // A situação troca a tabela (ativos / inativos); busca e categoria filtram a tabela aberta
+        AdminFiltros({
+            barra: document.getElementById('filtrosProdutos'),
+            nomes: ['produto', 'produtos'],
+            antes: function (v) {
+                document.getElementById('painelAtivos').classList.toggle('ativo', v.situacao !== 'inativos');
+                document.getElementById('painelInativos').classList.toggle('ativo', v.situacao === 'inativos');
+            },
+            linhas: function () { return Array.prototype.slice.call(document.querySelectorAll('.listagem-painel.ativo .produtos-linha')); },
+            aceita: function (l, v) {
+                return !v.categoria || l.dataset.categoria === v.categoria;
+            },
+            paginacao: document.getElementById('paginacaoProdutos'),
+            vazio: document.getElementById('semResultados')
+        });
+
+        // Aviso de sucesso some sozinho (o AdminFiltros já tira ?sucesso/?erro do endereço)
+        var ok = document.querySelector('.cadastro-alerta-ok');
+        if (ok) {
+            setTimeout(function () { ok.remove(); }, 5000);
+        }
+    </script>
+
+</body>
+
+</html>

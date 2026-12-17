@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!--
+    Campos do cartão de crédito (checkout e tela do pedido). Uso:
+        <th:block th:replace="~{fragments/cartao :: campos(${erros})}"></th:block>      (erros = mapa campo -> mensagem, ou null)
+    Os valores NUNCA são preenchidos de volta pelo servidor: por segurança o cliente digita o cartão de novo em caso de erro.
+    A máscara e a conferência rápida ficam em /js/cartao.js (o servidor confere tudo de novo).
+-->
+<body>
+<th:block th:fragment="campos(erros)">
+    <div class="cartao-campos" data-cartao-campos>
+        <div class="cadastro-campo cartao-c-numero">
+            <label for="cartaoNumero">Número do cartão <span class="cartao-bandeira" id="cartaoBandeira" aria-live="polite"></span></label>
+            <input type="text" id="cartaoNumero" name="cartaoNumero" inputmode="numeric" maxlength="23"
+                   autocomplete="cc-number" placeholder="0000 0000 0000 0000" spellcheck="false"
+                   th:attr="aria-invalid=${erros != null and erros.containsKey('cartaoNumero')}">
+            <p class="campo-erro" th:if="${erros != null and erros.containsKey('cartaoNumero')}" th:text="${erros['cartaoNumero']}" role="alert"></p>
+        </div>
+        <div class="cadastro-campo cartao-c-nome">
+            <label for="cartaoNome">Nome impresso no cartão</label>
+            <input type="text" id="cartaoNome" name="cartaoNome" maxlength="60"
+                   autocomplete="cc-name" placeholder="Como está no cartão" spellcheck="false"
+                   th:attr="aria-invalid=${erros != null and erros.containsKey('cartaoNome')}">
+            <p class="campo-erro" th:if="${erros != null and erros.containsKey('cartaoNome')}" th:text="${erros['cartaoNome']}" role="alert"></p>
+        </div>
+        <div class="cadastro-campo cartao-c-validade">
+            <label for="cartaoValidade">Validade</label>
+            <input type="text" id="cartaoValidade" name="cartaoValidade" inputmode="numeric" maxlength="5"
+                   autocomplete="cc-exp" placeholder="MM/AA"
+                   th:attr="aria-invalid=${erros != null and erros.containsKey('cartaoValidade')}">
+            <p class="campo-erro" th:if="${erros != null and erros.containsKey('cartaoValidade')}" th:text="${erros['cartaoValidade']}" role="alert"></p>
+        </div>
+        <div class="cadastro-campo cartao-c-cvv">
+            <label for="cartaoCvv">CVV</label>
+            <div class="cartao-cvv-wrap">
+                <input type="password" id="cartaoCvv" name="cartaoCvv" inputmode="numeric" maxlength="4"
+                       autocomplete="cc-csc" placeholder="123"
+                       th:attr="aria-invalid=${erros != null and erros.containsKey('cartaoCvv')}">
+                <button type="button" class="cartao-cvv-toggle" data-cvv-toggle aria-label="Mostrar código de segurança" aria-pressed="false">
+                    <svg class="cartao-cvv-olho" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
+            </div>
+            <p class="campo-erro" th:if="${erros != null and erros.containsKey('cartaoCvv')}" th:text="${erros['cartaoCvv']}" role="alert"></p>
+        </div>
+    </div>
+</th:block>
+<!--
+    Seletor de parcelas do cartão. Uso:
+        <th:block th:replace="~{fragments/cartao :: parcelas(${opcoes}, 'totalValor')}"></th:block>
+    opcoes = recursos.opcoesParcelamento(total). totalDe = id do elemento com o total que muda na tela (checkout);
+    vazio = total fixo (tela do pedido). Com totalDe, /js/parcelas.js pede as opções de novo ao servidor quando o
+    total muda. O servidor confere as vezes escolhidas contra a mesma regra.
+-->
+<th:block th:fragment="parcelas(opcoes, totalDe)">
+    <div class="cadastro-campo cartao-parcelas">
+        <label for="parcelas">Parcelas</label>
+        <select id="parcelas" name="parcelas" data-parcelas aria-describedby="parcelasAjuda"
+                th:attr="data-url=@{/checkout/parcelas},data-total-de=${totalDe}">
+            <option th:each="o : ${opcoes}" th:value="${o.vezes}" th:text="${o.rotulo}">1x de R$ 100,00 (à vista)</option>
+        </select>
+        <p class="campo-ajuda" id="parcelasAjuda"
+           th:text="${recursos.parcelas() > 1}
+                ? ${'Até ' + recursos.parcelas() + 'x sem juros' + (recursos.jurosMensal().signum() > 0 and recursos.parcelas() < 12 ? '; de ' + (recursos.parcelas() + 1) + 'x a 12x, juros de ' + #numbers.formatDecimal(recursos.jurosMensal(), 1, 'POINT', 2, 'COMMA') + '% ao mês' : '') + '. Parcela mínima de R$ 5,00.'}
+                : ${'Parcelamento com juros de ' + #numbers.formatDecimal(recursos.jurosMensal(), 1, 'POINT', 2, 'COMMA') + '% ao mês. Parcela mínima de R$ 5,00.'}">Até 3x sem juros.</p>
+    </div>
+</th:block>
+<!--
+    "Salvar este cartão na minha carteira" (checkout, cartão digitado). Some quando um cartão salvo é escolhido
+    (/js/cartao-salvo.js). O servidor só guarda o token do Asaas e os 4 últimos dígitos, depois do pedido gravado.
+-->
+<th:block th:fragment="salvar">
+    <label class="cartao-salvar" data-cartao-salvar>
+        <input type="checkbox" name="salvarCartao" value="true" id="salvarCartao" th:checked="${param.salvarCartao != null}">
+        <span>Salvar este cartão na <strong>minha carteira</strong> para as próximas compras</span>
+    </label>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo(${txt['pg.adminPedidos.titulo']})}">Pedidos - DogPrinting</title>
+
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+    <link rel="apple-touch-icon" th:href="@{/brand/apple-touch-icon.png(v=2)}">
+</head>
+
+<body class="admin-ui pg-adminPedidos">
+
+
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+    </div>
+
+    <main class="listagem-container">
+
+        <div th:if="${param.naoEncontrado != null}" class="cadastro-alerta cadastro-alerta-erro" role="alert"
+             th:text="|Nenhum pedido com o código “${param.naoEncontrado[0]}”.|">Nenhum pedido com este código.</div>
+
+        <header class="adm-topo">
+            <div>
+                <h1 class="adm-titulo" th:text="${txt['pg.adminPedidos.h1']}">Pedidos</h1>
+                <p class="adm-sub">
+                    <span th:text="${pedidos.size() == 1} ? '1 pedido' : ${pedidos.size()} + ' pedidos'">0 pedidos</span>
+                    · <strong th:text="${emAberto == 1} ? '1 precisa de atenção' : ${emAberto} + ' precisam de atenção'">0 precisam de atenção</strong>
+                </p>
+            </div>
+        </header>
+
+        <!-- Filtros (mesmo visual da home): busca, etapa e pagamento; admin-filtros.js filtra e pagina a tabela.
+             Enter com o código completo abre o pedido direto. -->
+        <div class="filtros-loja filtros-admin" id="filtrosPedidos" role="group" aria-label="Filtrar pedidos">
+            <form class="filtro-busca" th:action="@{/admin/pedidos/buscar}" method="get" role="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <input type="search" name="codigo" autocomplete="off" placeholder="Código, cliente, e-mail ou cidade"
+                       aria-label="Buscar pedido por código, cliente, e-mail ou cidade">
+            </form>
+            <details class="filtro-drop" data-padrao="aberto">
+                <summary><span class="filtro-drop-nome">Etapa</span><small>Em aberto</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Etapa">
+                    <label class="filtro-op"><input type="radio" name="etapa" value="aberto" checked><span>Em aberto</span><em class="filtro-op-cont" th:text="${emAberto}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op"><input type="radio" name="etapa" value="todos"><span>Todas as etapas</span><em class="filtro-op-cont" th:text="${pedidos.size()}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op" th:each="s : ${statusPedido}"><input type="radio" name="etapa" th:value="${s.name()}"><span th:text="${s.rotulo}">Etapa</span><em class="filtro-op-cont" th:text="${contagem.get(s)}">0</em><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <details class="filtro-drop" data-padrao="">
+                <summary><span class="filtro-drop-nome">Pagamento</span><small>Todos</small><svg class="filtro-drop-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <div class="filtro-menu" role="radiogroup" aria-label="Pagamento">
+                    <label class="filtro-op"><input type="radio" name="pagamento" value="" checked><span>Todos</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                    <label class="filtro-op" th:each="f : ${formasPagamento}"><input type="radio" name="pagamento" th:value="${f.name()}"><span th:text="${f.rotulo}">Pix</span><svg class="filtro-op-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg></label>
+                </div>
+            </details>
+            <span class="filtro-tags" data-tags></span>
+            <span class="filtro-resultado" role="status" data-resultado></span>
+            <button type="button" class="filtro-limpar" data-limpar hidden>Limpar filtros</button>
+        </div>
+
+        <section class="listagem-painel ativo" role="tabpanel">
+            <table class="listagem-tabela pedidos-tabela">
+                <thead>
+                    <tr>
+                        <th scope="col">Código</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Cliente</th>
+                        <th scope="col" class="pedidos-col-num">Itens</th>
+                        <th scope="col" class="listagem-col-preco">Total</th>
+                        <th scope="col">Etapa</th>
+                        <th scope="col" class="listagem-col-acoes"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${pedidos}" class="pedidos-linha"
+                        th:attr="data-status=${p.status.name()},data-aberto=${p.status.emAberto},data-pagamento=${p.formaPagamento != null ? p.formaPagamento.name() : ''},data-busca=${#strings.toLowerCase(p.codigo + ' ' + #strings.replace(p.codigo, '-', '') + ' ' + p.nomeDestinatario + ' ' + p.usuario.username + ' ' + p.cidade)}">
+                        <td>
+                            <a class="pedidos-codigo" th:href="@{'/admin/pedidos/' + ${p.codigo}}" th:text="${p.codigo}">DP-000000-AAAA</a>
+                        </td>
+                        <td class="pedidos-data" th:text="${p.criadoEmFormatado}">01/01/2026 às 10:00</td>
+                        <td>
+                            <span class="listagem-col-nome" th:text="${p.nomeDestinatario}">Cliente</span>
+                            <small class="listagem-meta" th:text="${p.cidade} + '/' + ${p.uf}">Cidade/UF</small>
+                        </td>
+                        <td class="pedidos-col-num" th:text="${p.quantidadeTotal}">1</td>
+                        <td class="listagem-col-preco" th:text="${'R$ ' + #numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                        <td>
+                            <span class="status-pedido" th:classappend="'status-pedido-' + ${p.status.classe}" th:text="${p.status.rotulo}">Etapa</span>
+                        </td>
+                        <td class="listagem-col-acoes">
+                            <div class="listagem-icones">
+                                <a class="listagem-icone" th:href="@{'/admin/pedidos/' + ${p.codigo}}" title="Abrir pedido" aria-label="Abrir pedido">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pedidos)}" class="listagem-vazio">
+                        <td colspan="7">Nenhum pedido ainda. Cada venda feita na loja aparece aqui com o seu código.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <nav class="paginacao" id="paginacaoPedidos" aria-label="Paginação dos pedidos" hidden></nav>
+        <p class="adm-sem-resultado" id="semResultados" role="status" hidden></p>
+    </main>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <div class="overlay" id="overlay"></div>
+
+    <script th:src="@{/jshome.js(v=15)}"></script>
+    <script th:src="@{/admin-filtros.js(v=1)}"></script>
+    <script>
+        AdminFiltros({
+            barra: document.getElementById('filtrosPedidos'),
+            nomes: ['pedido', 'pedidos'],
+            linhas: function () { return Array.prototype.slice.call(document.querySelectorAll('.pedidos-linha')); },
+            aceita: function (l, v) {
+                var naEtapa = v.etapa === 'todos' || (v.etapa === 'aberto' ? l.dataset.aberto === 'true' : l.dataset.status === v.etapa);
+                return naEtapa && (!v.pagamento || l.dataset.pagamento === v.pagamento);
+            },
+            paginacao: document.getElementById('paginacaoPedidos'),
+            vazio: document.getElementById('semResultados')
+        });
+    </script>
+</body>
+</html>

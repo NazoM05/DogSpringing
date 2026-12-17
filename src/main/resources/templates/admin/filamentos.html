@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+
+    <!-- CSS único do site: fontes, site.css e cores do painel (ver AGENTS.md) -->
+    <th:block th:replace="~{fragments/css :: css}"></th:block>
+
+    <title th:replace="~{fragments/fragmentos :: titulo('Filamentos')}">Filamentos - DogPrinting</title>
+    <link rel="icon" type="image/png" sizes="256x256" th:href="@{/brand/favicon.png(v=2)}">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico(v=2)}">
+</head>
+
+<body class="admin-ui pg-adminFilamentos">
+
+    <div class="barrabranca">
+        <button th:replace="~{fragments/fragmentos :: botao-sidebar}"></button>
+        <a th:replace="~{fragments/fragmentos :: logo}"></a>
+    </div>
+
+    <main class="listagem-container">
+        <header class="adm-topo">
+            <div>
+                <h1 class="adm-titulo">Estoque de filamentos</h1>
+                <p class="adm-sub">Quando um pedido vai para "Imprimindo", o peso de cada peça (ficha técnica) sai do carretel do mesmo material e cor.
+                    · <strong th:text="${#lists.size(filamentos.?[acabando])} + ' acabando'">0 acabando</strong></p>
+            </div>
+            <a class="adm-voltar" th:href="@{/admin/dashboard}">← Painel</a>
+        </header>
+
+        <div th:if="${sucesso}" class="cadastro-alerta cadastro-alerta-ok" role="status" th:text="${sucesso}"></div>
+        <div th:if="${erro}" class="cadastro-alerta" role="alert" th:text="${erro}"></div>
+
+        <section class="listagem-painel ativo" aria-label="Carretéis em estoque">
+            <table class="listagem-tabela fil-tabela">
+                <thead><tr><th scope="col">Filamento</th><th scope="col">Marca</th><th scope="col">Restante</th><th scope="col">Entrada ou uso (g)</th><th scope="col">Remover</th></tr></thead>
+                <tbody>
+                    <tr th:each="f : ${filamentos}" th:classappend="${f.acabando} ? 'fil-acabando'">
+                        <td data-rotulo="Filamento">
+                            <span class="fil-cor" th:style="${f.corCss != null} ? |--cor: ${f.corCss}|" aria-hidden="true"></span>
+                            <strong th:text="${f.material.rotulo}">PLA</strong> <span th:text="${f.cor}">Preto</span>
+                        </td>
+                        <td data-rotulo="Marca" th:text="${f.marca ?: '—'}">Marca</td>
+                        <td data-rotulo="Restante">
+                            <span class="fil-barra" th:style="|--pct: ${f.percentual}%|" aria-hidden="true"><i></i></span>
+                            <span th:text="${f.restanteGramas} + ' g de ' + ${f.pesoCarretelGramas} + ' g'">800 g de 1000 g</span>
+                            <em class="fil-alerta" th:if="${f.acabando}">Acabando</em>
+                        </td>
+                        <td data-rotulo="Entrada ou uso (g)">
+                            <form class="fil-ajuste" method="post" th:action="@{/admin/filamentos/{id}/ajuste(id=${f.id})}">
+                                <label class="sr-only" th:for="|ajuste${f.id}|">Gramas (negativo para uso ou perda)</label>
+                                <input type="number" name="gramas" step="1" min="-100000" max="100000" required placeholder="+1000 ou -50" th:id="|ajuste${f.id}|">
+                                <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq">Aplicar</button>
+                            </form>
+                        </td>
+                        <td data-rotulo="Remover">
+                            <form method="post" th:action="@{/admin/filamentos/{id}/excluir(id=${f.id})}">
+                                <button type="submit" class="adm-btn adm-btn-sec adm-btn-pq" onclick="return confirm('Remover este carretel do estoque?');"
+                                        th:attr="aria-label=|Remover ${f.material.rotulo} ${f.cor}|">Remover</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(filamentos)}" class="listagem-vazio"><td colspan="5">Nenhum carretel cadastrado.</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <h2 class="aval-adm-subtitulo">Cadastrar carretel</h2>
+        <form class="fil-novo cadastro-form-box" method="post" th:action="@{/admin/filamentos}">
+            <label>Material
+                <select name="material" required>
+                    <option th:each="m : ${materiais}" th:value="${m.name()}" th:text="${m.rotulo}">PLA</option>
+                </select>
+            </label>
+            <label>Cor <input type="text" name="cor" maxlength="50" required placeholder="Preto"></label>
+            <label>Marca <input type="text" name="marca" maxlength="60" placeholder="Opcional"></label>
+            <label>Peso do carretel (g) <input type="number" name="pesoCarretelGramas" min="1" max="100000" step="1" value="1000" required></label>
+            <label>Avisar abaixo de (g) <input type="number" name="minimoGramas" min="0" max="100000" step="1" value="200" required></label>
+            <button type="submit" class="adm-btn">Cadastrar</button>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/fragmentos :: sidebar}"></div>
+    <div class="overlay" id="overlay"></div>
+    <script th:src="@{/jshome.js(v=15)}"></script>
+</body>
+</html>

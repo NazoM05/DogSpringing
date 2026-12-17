@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<th:block th:replace="~{fragments/css :: css}"></th:block>
+<title>Painel administrativo | DogPrinting</title>
+</head>
+<body class="admin-dashboard-page">
+<!-- Mesma barra superior das demais páginas (menu + logo); o menu administrativo abre como gaveta, em qualquer tela -->
+<header class="barrabranca adm-barra-mobile">
+  <button class="menu-btn" type="button" id="admMenuBtn" aria-label="Abrir menu" aria-controls="admSidebar" aria-expanded="false"><span></span><span></span><span></span></button>
+  <a th:replace="~{fragments/fragmentos :: logo}"></a>
+</header>
+<div class="adm-overlay" id="admOverlay" hidden></div>
+<div class="adm-shell">
+  <aside class="adm-sidebar" id="admSidebar">
+    <!-- Camada com rolagem: no celular termina acima da barra do Safari; o fundo preto do aside vai até o fim da tela -->
+    <div class="adm-sidebar-rolagem">
+    <a class="adm-brand" th:href="@{/admin/dashboard}">
+      <img class="adm-brand-logo" th:src="@{/brand/logo-dog-branca.png}" alt="DogPrinting"><span><b>DOG<span>PRINTING</span></b><small>Painel administrativo</small></span>
+    </a>
+    <nav class="adm-nav" aria-label="Navegação administrativa">
+      <span class="adm-nav-label">PAINEL</span>
+      <a class="active" th:href="@{/admin/dashboard}"><svg th:replace="~{fragments/icones :: icone('painel')}"></svg> Dashboard</a>
+      <span class="adm-nav-label">GESTÃO DA LOJA</span>
+      <a th:href="@{/admin/pedidos}"><svg th:replace="~{fragments/icones :: icone('pedidos')}"></svg> Pedidos <span class="adm-nav-count" th:text="${pedidosAbertos}">0</span></a>
+      <a th:href="@{/admin/separacao}"><svg th:replace="~{fragments/icones :: icone('separacao')}"></svg> Separação de pedidos</a>
+      <a th:href="@{/admin/produto/listar}"><svg th:replace="~{fragments/icones :: icone('produtos')}"></svg> Produtos</a>
+      <a th:href="@{/admin/usuarios}"><svg th:replace="~{fragments/icones :: icone('usuarios')}"></svg> Usuários e clientes</a>
+      <span class="adm-nav-label">FINANCEIRO E CONTROLE</span>
+      <a th:href="@{/admin/comercial}"><svg th:replace="~{fragments/icones :: icone('financeiro')}"></svg> Pix, Cashback e e-mails</a>
+      <a th:href="@{/admin/configuracoes(secao='cupons')}"><svg th:replace="~{fragments/icones :: icone('cupons')}"></svg> Cupons e parcerias</a>
+      <a th:href="@{/carteira}"><svg th:replace="~{fragments/icones :: icone('carteira')}"></svg> Minha carteira</a>
+      <a th:href="@{/admin/historico}"><svg th:replace="~{fragments/icones :: icone('auditoria')}"></svg> Auditoria</a>
+      <a th:href="@{/admin/configuracoes}"><svg th:replace="~{fragments/icones :: icone('configuracoes')}"></svg> Configurações</a>
+      <span class="adm-nav-label">CONTA E LOJA</span>
+      <a th:href="@{/meus-pedidos}"><svg th:replace="~{fragments/icones :: icone('meus-pedidos')}"></svg> Meus pedidos</a>
+      <a th:href="@{/perfil}"><svg th:replace="~{fragments/icones :: icone('perfil')}"></svg> Meu perfil</a>
+      <a th:href="@{/home}"><svg th:replace="~{fragments/icones :: icone('loja')}"></svg> Visualizar loja</a>
+    </nav>
+    <form class="adm-logout" th:action="@{/logout}" method="post"><button type="submit"><svg th:replace="~{fragments/icones :: icone('sair')}"></svg> Sair da conta</button></form>
+    <div class="adm-sidebar-foot">DOGPRINTING <span>•</span> ADMIN</div>
+    </div>
+  </aside>
+
+  <main class="adm-main">
+    <header class="adm-topbar">
+      <div><span class="adm-breadcrumb">Administração</span><b>/ Dashboard</b></div>
+      <div class="adm-top-user"><span class="adm-live"></span><span class="adm-top-area">Área administrativa</span><span class="adm-avatar">A</span><b>Administrador</b></div>
+    </header>
+
+    <section class="adm-welcome">
+      <div><span class="adm-eyebrow">CENTRAL DE CONTROLE</span><h1>Dashboard</h1><p>Acompanhe a operação da sua loja em um só lugar.</p></div>
+      <a class="adm-primary" th:href="@{/admin/pedidos}">Ver pedidos <span>→</span></a>
+    </section>
+
+    <section class="adm-stats">
+      <a class="adm-stat" th:href="@{/admin/pedidos}"><span class="adm-stat-icon"><svg th:replace="~{fragments/icones :: icone('pedidos')}"></svg></span><small>Total de pedidos</small><strong th:text="${totalPedidos}">0</strong><em>Pedidos registrados</em></a>
+      <a class="adm-stat" th:href="@{/admin/usuarios}"><span class="adm-stat-icon"><svg th:replace="~{fragments/icones :: icone('usuarios')}"></svg></span><small>Clientes e usuários</small><strong th:text="${totalClientes}">0</strong><em>Contas cadastradas</em></a>
+      <a class="adm-stat" th:href="@{/admin/produto/listar}"><span class="adm-stat-icon"><svg th:replace="~{fragments/icones :: icone('produtos')}"></svg></span><small>Produtos ativos</small><strong th:text="${produtosAtivos}">0</strong><em><span th:text="${totalProdutos}">0</span> produtos cadastrados</em></a>
+      <a class="adm-stat" th:href="@{/admin/pedidos}"><span class="adm-stat-icon"><svg th:replace="~{fragments/icones :: icone('faturamento')}"></svg></span><small>Faturamento confirmado</small><strong class="adm-money" th:text="${#numbers.formatCurrency(faturamento)}">R$ 0,00</strong><em>Pedidos pagos, em separação, enviados ou entregues</em></a>
+    </section>
+
+    <section class="adm-panel adm-orders adm-tabela-larga" id="cupons" th:if="${cuponsLigados}">
+      <div class="adm-panel-head"><div><span class="adm-eyebrow">PARCERIAS</span><h2>Cupons</h2></div><a th:href="@{/admin/configuracoes(secao='cupons')}">Gerenciar cupons →</a></div>
+      <p class="adm-cupons-resumo"><b th:text="${cuponsUsos}">0</b> uso(s) · <b th:text="${#numbers.formatCurrency(cuponsVendas)}">R$ 0,00</b> em vendas pagas · <b th:text="${#numbers.formatCurrency(cuponsDesconto)}">R$ 0,00</b> em descontos</p>
+      <div class="adm-table-wrap">
+        <table><thead><tr><th scope="col">Cupom</th><th scope="col">Parceiro</th><th scope="col">Desconto</th><th scope="col">Usos</th><th scope="col">Pagos</th><th scope="col">Clientes</th><th scope="col">Vendas</th><th scope="col">Comissão</th><th scope="col">Situação</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${metricasCupons}">
+            <td><a class="adm-order-link" th:href="@{/admin/configuracoes(secao='cupons',editar=${r.cupom().id})}" th:text="${r.cupom().codigo}">CUPOM</a></td>
+            <td th:text="${r.cupom().parceiro != null ? r.cupom().parceiro : '—'}">Parceiro</td>
+            <td th:text="${r.cupom().valorFormatado}">10%</td>
+            <td th:text="${r.usosTexto}">0</td>
+            <td th:text="${r.pagos()}">0</td>
+            <td th:text="${r.clientes()}">0</td>
+            <td th:text="${#numbers.formatCurrency(r.vendas())}">R$ 0,00</td>
+            <td th:text="${r.cupom().comissaoPercentual != null} ? ${#numbers.formatCurrency(r.comissao())} : '—'">—</td>
+            <td><span class="adm-status" th:classappend="${r.cupom().ativo and !r.cupom().vencido} ? ' status-pago' : ' status-cancelado'"
+                      th:text="${!r.cupom().ativo} ? 'Desativado' : (${r.cupom().vencido} ? 'Vencido' : 'Ativo')">Ativo</span></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(metricasCupons)}"><td colspan="9" class="adm-empty">Nenhum cupom criado. Crie em Configurações › Cupons e parcerias.</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+    <section class="adm-panel" th:if="${not #lists.isEmpty(estoqueBaixo)}">
+      <div class="adm-panel-head"><div><span class="adm-eyebrow">ESTOQUE</span><h2>Estoque baixo</h2></div>
+        <a th:href="@{/admin/produto/listar}">Ver produtos →</a></div>
+      <p class="adm-estoque-resumo" th:text="${estoqueBaixoTotal} + ' tamanho(s) com ' + ${limiteEstoqueBaixo} + ' unidades ou menos' + (${estoqueBaixoTotal > 12} ? ' (mostrando os 12 mais críticos)' : '') + '.'">3 tamanhos</p>
+      <ul class="adm-estoque-lista">
+        <li th:each="e : ${estoqueBaixo}">
+          <a th:href="@{/admin/produto/editar/{id}(id=${e.produtoId()})}" th:title="'Repor ' + ${e.produto()}">
+            <b th:text="${e.produto()}">Produto</b>
+            <span class="adm-estoque-tam" th:text="'Tam. ' + ${e.tamanho()}">Tam. M</span>
+            <span class="adm-status" th:classappend="${e.esgotado()} ? ' status-cancelado' : ' status-em_separacao'" th:text="${e.esgotado()} ? 'Esgotado' : ${e.quantidade()} + ' un.'">0</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+    <section class="adm-panel adm-orders" th:if="${not #lists.isEmpty(estornosPendentes)}">
+      <div class="adm-panel-head"><div><span class="adm-eyebrow">CONCILIAÇÃO</span><h2>Estornos pendentes</h2></div></div>
+      <div class="adm-table-wrap">
+        <table><thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Valor</th><th scope="col">Situação do estorno</th><th scope="col">Tentativas</th></tr></thead>
+        <tbody>
+          <tr th:each="pedido : ${estornosPendentes}">
+            <td><a class="adm-order-link" th:href="@{/admin/pedidos/{codigo}(codigo=${pedido.codigo})}" th:text="${pedido.codigo}">#000</a></td>
+            <td th:text="${pedido.nomeDestinatario}">Cliente</td>
+            <td th:text="${#numbers.formatCurrency(pedido.total)}">R$ 0,00</td>
+            <td th:text="${pedido.estornoRotulo}">Estorno</td>
+            <td th:text="${pedido.estornoTentativas ?: 0}">0</td>
+          </tr>
+        </tbody></table>
+      </div>
+    </section>
+    <section class="adm-content-grid">
+      <article class="adm-panel adm-orders">
+        <div class="adm-panel-head"><div><span class="adm-eyebrow">ACOMPANHAMENTO</span><h2>Pedidos recentes</h2></div><a th:href="@{/admin/pedidos}">Ver todos →</a></div>
+        <div class="adm-table-wrap">
+          <table><thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Valor</th><th scope="col">Status</th><th scope="col">Data</th></tr></thead>
+          <tbody>
+            <tr th:each="pedido : ${pedidosRecentes}">
+              <td><a class="adm-order-link" th:href="@{/admin/pedidos/{codigo}(codigo=${pedido.codigo})}" th:text="${pedido.codigo}">#000</a></td>
+              <td th:text="${pedido.nomeDestinatario}">Cliente</td>
+              <td th:text="${#numbers.formatCurrency(pedido.total)}">R$ 0,00</td>
+              <td><span class="adm-status" th:classappend="${' status-' + #strings.toLowerCase(pedido.status.name())}" th:text="${pedido.status.rotulo}">Status</span></td>
+              <td th:text="${pedido.criadoEmFormatado}">Data</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(pedidosRecentes)}"><td colspan="5" class="adm-empty">Ainda não há pedidos registrados.</td></tr>
+          </tbody></table>
+        </div>
+      </article>
+
+      <article class="adm-panel adm-shortcuts">
+        <div class="adm-panel-head"><div><span class="adm-eyebrow">ACESSO RÁPIDO</span><h2>Atalhos administrativos</h2></div></div>
+        <a th:href="@{/admin/separacao}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('separacao')}"></svg></span><span><b>Separação de pedidos</b><small>Organize os pedidos para envio</small></span><i>→</i></a>
+        <a th:href="@{/admin/comercial}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('financeiro')}"></svg></span><span><b>Pix, Cashback e e-mails</b><small>Recebimento, benefícios e avisos de pedido</small></span><i>→</i></a>
+        <a th:href="@{/admin/configuracoes}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('configuracoes')}"></svg></span><span><b>Configurações</b><small>Personalize a loja</small></span><i>→</i></a>
+        <a th:href="@{/admin/historico}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('auditoria')}"></svg></span><span><b>Auditoria</b><small>Consulte alterações e atividades</small></span><i>→</i></a>
+        <a th:href="@{/admin/filamentos}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('filamento')}"></svg></span><span><b>Filamentos</b><small th:text="${filamentosAcabando > 0} ? ${filamentosAcabando} + ' carretel(is) acabando' : 'Estoque de carretéis'">Estoque de carretéis</small></span><i>→</i></a>
+        <a th:href="@{/admin/avaliacoes}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('avaliacoes')}"></svg></span><span><b>Avaliações</b><small th:text="${avaliacoesPendentes > 0} ? ${avaliacoesPendentes} + ' aguardando aprovação' : 'Moderar o que aparece na loja'">Moderar avaliações</small></span><i>→</i></a>
+        <a th:href="@{/admin/relatorios/pedidos.csv}"><span class="adm-short-icon"><svg th:replace="~{fragments/icones :: icone('exportar')}"></svg></span><span><b>Exportar pedidos (CSV)</b><small>Abre no Excel ou no Planilhas</small></span><i>→</i></a>
+      </article>
+    </section>
+
+    <section class="adm-bottom-grid">
+      <article class="adm-highlight"><div><span class="adm-eyebrow">OPERAÇÃO</span><h2>Pedidos aguardando ação</h2><p>Pedidos que ainda precisam de acompanhamento pela equipe.</p><strong th:text="${pedidosAbertos}">0</strong></div><a th:href="@{/admin/pedidos}">Acompanhar pedidos →</a></article>
+      <article class="adm-highlight adm-highlight-soft"><div><span class="adm-eyebrow">LOJA ONLINE</span><h2>Veja sua loja como cliente</h2><p>Acesse a vitrine pública sem sair da área administrativa.</p></div><a th:href="@{/home}">Abrir loja →</a></article>
+    </section>
+    <footer class="adm-footer">© <span th:text="${#dates.year(#dates.createNow())}">2026</span> DogPrinting · Painel administrativo</footer>
+  </main>
+</div>
+<script>
+  // Gaveta do menu administrativo (abre pelo botão, fecha no fundo escuro, no Esc ou ao escolher um item)
+  (function () {
+    var btn = document.getElementById('admMenuBtn');
+    var fundo = document.getElementById('admOverlay');
+    var menu = document.getElementById('admSidebar');
+    if (!btn || !fundo || !menu) { return; }
+    function alternar(abrir) {
+      document.body.classList.toggle('adm-menu-aberto', abrir);
+      btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+      fundo.hidden = !abrir;
+    }
+    btn.addEventListener('click', function () { alternar(!document.body.classList.contains('adm-menu-aberto')); });
+    fundo.addEventListener('click', function () { alternar(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { alternar(false); } });
+    menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { alternar(false); }); });
+  })();
+</script>
+</body>
+</html>
