@@ -1,0 +1,53 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.1)
+
+2026-12-17T03:17:09.010Z  INFO 4308 --- [DogPrinting] [           main] dogs.DogPrintingApplication              : Starting DogPrintingApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 4308 (/home/runner/work/DogSpringing/DogSpringing/target/DogPrinting-0.0.1-SNAPSHOT.jar started by runner in /home/runner/work/DogSpringing/DogSpringing)
+2026-12-17T03:17:09.015Z  INFO 4308 --- [DogPrinting] [           main] dogs.DogPrintingApplication              : The following 2 profiles are active: "render", "ci"
+2026-12-17T03:17:10.153Z  INFO 4308 --- [DogPrinting] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-17T03:17:10.270Z  INFO 4308 --- [DogPrinting] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 93 ms. Found 18 JPA repository interfaces.
+2026-12-17T03:17:11.116Z  INFO 4308 --- [DogPrinting] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-17T03:17:11.135Z  INFO 4308 --- [DogPrinting] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T03:17:11.136Z  INFO 4308 --- [DogPrinting] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-17T03:17:11.167Z  INFO 4308 --- [DogPrinting] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2081 ms
+2026-12-17T03:17:11.417Z  INFO 4308 --- [DogPrinting] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-17T03:17:11.492Z  INFO 4308 --- [DogPrinting] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-17T03:17:12.087Z  INFO 4308 --- [DogPrinting] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-17T03:17:12.120Z  INFO 4308 --- [DogPrinting] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-17T03:17:12.290Z  INFO 4308 --- [DogPrinting] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:nmb user=SA
+2026-12-17T03:17:12.291Z  INFO 4308 --- [DogPrinting] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-17T03:17:12.342Z  INFO 4308 --- [DogPrinting] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:nmb]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: NMB/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-17T03:17:13.733Z  INFO 4308 --- [DogPrinting] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-17T03:17:13.844Z  INFO 4308 --- [DogPrinting] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-17T03:17:13.983Z  INFO 4308 --- [DogPrinting] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-17T03:17:14.225Z  INFO 4308 --- [DogPrinting] [           main] dogs.config.ArquivosPersistentes         : Arquivos de uploads/ restaurados do banco: 0
+2026-12-17T03:17:16.957Z  WARN 4308 --- [DogPrinting] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-17T03:17:17.037Z  WARN 4308 --- [DogPrinting] [           main] r$InitializeUserDetailsManagerConfigurer : Found 2 UserDetailsService beans, with names [acessoUsuarioService, contaService]. Global Authentication Manager will not use a UserDetailsService for username/password login. Consider publishing a single UserDetailsService bean.
+2026-12-17T03:17:17.593Z  INFO 4308 --- [DogPrinting] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-17T03:17:17.604Z  INFO 4308 --- [DogPrinting] [           main] dogs.DogPrintingApplication              : Started DogPrintingApplication in 9.125 seconds (process running for 9.718)
+2026-12-17T03:17:18.001Z  WARN 4308 --- [DogPrinting] [           main] dogs.config.AdministradorInicial         : Administrador inicial NÃO criado: ADMIN_INICIAL_EMAIL e ADMIN_INICIAL_SENHA não estão definidos (no Render: Environment do serviço). Sem eles, a conta admin não existe.
+2026-12-17T03:17:18.009Z  INFO 4308 --- [DogPrinting] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T03:17:18.009Z  INFO 4308 --- [DogPrinting] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T03:17:18.010Z  INFO 4308 --- [DogPrinting] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-17T03:17:18.577Z  INFO 4308 --- [DogPrinting] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-17T03:17:18.579Z  INFO 4308 --- [DogPrinting] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-17T03:17:18.599Z  INFO 4308 --- [DogPrinting] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-17T03:17:18.600Z  INFO 4308 --- [DogPrinting] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-17T03:17:18.601Z  INFO 4308 --- [DogPrinting] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
